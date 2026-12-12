@@ -23,7 +23,8 @@ export function dailySeries(events: HazardEvent[], days: number, end = new Date(
   }
   for (const e of events) {
     const i = idx.get(e.date.slice(0, 10));
-    if (i !== undefined) out[i]!.count++;
+    const bucket = i === undefined ? undefined : out[i];
+    if (bucket) bucket.count++;
   }
   return out;
 }
@@ -38,7 +39,7 @@ export function halfChange(events: HazardEvent[], days: number, end = new Date()
   return { earlier: a, recent: b, ratio: b / a };
 }
 
-/** Nearest governorate capital (approximate assignment — not an official boundary test). */
+/** Approximate capital locations for camera navigation only; not governorate boundaries. */
 export const OMAN_GOVERNORATES = [
   { name: "Muscat", lat: 23.588, lon: 58.383 },
   { name: "Dhofar", lat: 17.015, lon: 54.092 },
@@ -53,11 +54,3 @@ export const OMAN_GOVERNORATES = [
   { name: "Al Wusta", lat: 19.96, lon: 56.27 },
 ] as const;
 
-export function nearestGovernorate(lat: number, lon: number) {
-  let best: string = OMAN_GOVERNORATES[0].name, bd = Infinity;
-  for (const g of OMAN_GOVERNORATES) {
-    const d = (g.lat - lat) ** 2 + ((g.lon - lon) * Math.cos((lat * Math.PI) / 180)) ** 2;
-    if (d < bd) { bd = d; best = g.name; }
-  }
-  return best;
-}

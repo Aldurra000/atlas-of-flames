@@ -1,37 +1,45 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { parseEonet, parseUsgs } from "./parse";
+import { daysBetween, todayUtc } from "@/lib/fire/dates";
 import type { HazardEvent, SourceStatus } from "./types";
 
-async function getJson(url: string) {
-  const r = await fetch(url, { headers: { accept: "application/json" } });
+export const hazardRequest = z.object({ startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), minMag: z.number().finite().min(2.5).max(7) })
+  .refine((d) => Number.isFinite(daysBetween(d.startDate, d.endDate)) && daysBetween(d.startDate, d.endDate) >= 0 && daysBetween(d.startDate, d.endDate) <= 89 && d.endDate <= todayUtc(), "Choose a past or current range of 1–90 days.");
+
+async function getJson(url: string): Promise<unknown> {
+  const r = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(45000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}${r.status === 429 ? " (rate limited)" : ""}`);
   return r.json();
 }
 
-/** Public, keyless feeds: NASA EONET v3 and USGS FDSN. Failures are reported per source, never replaced. */
+/** Public keyless feeds. Per-source failure and response caps remain explicit. */
 export const fetchHazards = createServerFn({ method: "POST" })
-  .inputValidator((d: { days: number; minMag: number }) => ({
-    days: Math.max(1, Math.min(90, Math.round(Number(d.days) || 30))),
-    minMag: Math.max(2.5, Math.min(7, Number(d.minMag) || 4.5)),
-  }))
+  .inputValidator((d: z.input<typeof hazardRequest>) => hazardRequest.parse(d))
   .handler(async ({ data }) => {
     const now = new Date().toISOString();
-    const start = new Date(Date.now() - data.days * 864e5).toISOString().slice(0, 10);
-    const events: HazardEvent[] = [];
-    const sources: SourceStatus[] = [];
-    const [eonet, usgs] = await Promise.allSettled([
-      getJson(`https://eonet.gsfc.nasa.gov/api/v3/events?status=all&days=${data.days}&category=wildfires,floods,severeStorms,landslides,drought`),
-      getJson(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${start}&minmagnitude=${data.minMag}&orderby=time&limit=5000`),
-    ]);
-    if (eonet.status === "fulfilled") {
-      const ev = parseEonet(eonet.value);
-      events.push(...ev);
-      sources.push({ id: "eonet", label: "NASA EONET v3", ok: true, count: ev.length, error: null, fetchedAt: now });
-    } else sources.push({ id: "eonet", label: "NASA EONET v3", ok: false, count: 0, error: String(eonet.reason?.message ?? eonet.reason), fetchedAt: now });
-    if (usgs.status === "fulfilled") {
-      const ev = parseUsgs(usgs.value);
-      events.push(...ev);
-      sources.push({ id: "usgs", label: `USGS earthquakes M${data.minMag}+`, ok: true, count: ev.length, error: null, fetchedAt: now });
-    } else sources.push({ id: "usgs", label: "USGS earthquakes", ok: false, count: 0, error: String(usgs.reason?.message ?? usgs.reason), fetchedAt: now });
-    return { events, sources, days: data.days, minMag: data.minMag, fetchedAt: now };
+    const events: HazardEvent[] = [], sources: SourceStatus[] = [];
+    const jobs = [
+      { id: "eonet", label: "NASA EONET v3", key: "events", parse: parseEonet, url: `https://eonet.gsfc.nasa.gov/api/v3/events?status=all&start=${data.startDate}&end=${data.endDate}&category=wildfires,floods,severeStorms,landslides,drought` },
+      { id: "usgs", label: `USGS earthquakes M${data.minMag}+`, key: "features", parse: parseUsgs, url: `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${data.startDate}&endtime=${data.endDate}T23:59:59&minmagnitude=${data.minMag}&orderby=time&limit=5000` },
+    ];
+    const results = await Promise.allSettled(jobs.map(async (job) => {
+      const json = await getJson(job.url);
+      const ev = job.parse(json);
+      const obj = json as Record<string, unknown>;
+      const raw = obj[job.key];
+      const returned = Array.isArray(raw) ? raw.length : 0;
+      return { ev, returned };
+    }));
+    for (const [i, result] of results.entries()) {
+      const job = jobs[i];
+      if (!job) continue;
+      if (result.status === "fulfilled") {
+        events.push(...result.value.ev);
+        sources.push({ id: job.id, label: job.label, ok: true, count: result.value.ev.length, returned: result.value.returned, truncated: job.id === "usgs" && result.value.returned >= 5000, error: null, fetchedAt: now });
+      } else {
+        sources.push({ id: job.id, label: job.label, ok: false, count: 0, returned: 0, truncated: false, error: result.reason instanceof Error && /^HTTP \d/.test(result.reason.message) ? result.reason.message : "Feed unavailable or invalid response. Try refreshing.", fetchedAt: now });
+      }
+    }
+    return { events, sources, fetchedAt: now };
   });

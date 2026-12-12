@@ -9,3 +9,10 @@
 - [x] Fire Alert Center, banner, preferences, browser notifications (opt-in)
 - [x] Oman emergency directory (verified source + date)
 - [x] Archive validation ladder, retries, mislabel/corruption checks, browser cache
+
+# NATURAVISION evolution
+- [ ] Preserve wildfire module, rebrand interface and expand semantic accent tokens
+- [ ] Integrate validated NASA EONET and USGS feeds with per-source failure handling
+- [ ] Add multi-disaster globe layers, category monitoring, filtered statistics and event details
+- [ ] Add date-range history, evidence-bound AI summaries and Oman geographic view
+- [ ] Run regression tests, live-feed browser checks and desktop/mobile verification

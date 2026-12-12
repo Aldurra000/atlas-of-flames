@@ -1,90 +1,51 @@
+import { z } from "zod";
 import type { Category, HazardEvent } from "./types";
 
-const EONET_MAP: Record<string, Category> = {
-  wildfires: "wildfires",
-  floods: "floods",
-  severeStorms: "storms",
-  landslides: "landslides",
-  drought: "drought",
-};
+const EONET_MAP: Record<string, Category> = { wildfires: "wildfires", floods: "floods", severeStorms: "storms", landslides: "landslides", drought: "drought" };
+const coordinate = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]);
+const timestamp = z.string().refine((s) => Number.isFinite(Date.parse(s)));
+const geometry = z.object({ date: timestamp, type: z.literal("Point"), coordinates: coordinate, magnitudeValue: z.number().finite().nullish(), magnitudeUnit: z.string().nullish() });
+const eonetEvent = z.object({ id: z.string(), title: z.string(), link: z.string().optional(), closed: z.string().nullable(), categories: z.array(z.object({ id: z.string() })), sources: z.array(z.object({ id: z.string(), url: z.string() })), geometry: z.array(z.unknown()) });
+const safeUrl = (s: string | undefined) => s && /^https?:\/\//i.test(s) ? s : null;
 
-type EonetGeom = { date: string; type: string; coordinates: unknown; magnitudeValue?: number | null; magnitudeUnit?: string | null };
-type EonetEvent = { id: string; title: string; link?: string; closed: string | null; categories: { id: string }[]; sources: { id: string; url: string }[]; geometry: EonetGeom[] };
-
-function pointOf(g: EonetGeom): [number, number] | null {
-  if (g.type === "Point") {
-    const [lon, lat] = g.coordinates as [number, number];
-    return Number.isFinite(lat) && Number.isFinite(lon) ? [lat, lon] : null;
-  }
-  if (g.type === "Polygon") {
-    const ring = (g.coordinates as [number, number][][])[0] ?? [];
-    if (!ring.length) return null;
-    const lon = ring.reduce((a, p) => a + p[0], 0) / ring.length;
-    const lat = ring.reduce((a, p) => a + p[1], 0) / ring.length;
-    return [lat, lon];
-  }
-  return null;
-}
-
-/** Normalize NASA EONET v3 events. Storm tracks keep their latest position; observation count is preserved. */
-export function parseEonet(json: { events?: EonetEvent[] }): HazardEvent[] {
+/** One curated event, latest valid point position. Polygon-only events are excluded, not assigned fabricated centroids. */
+export function parseEonet(json: unknown): HazardEvent[] {
+  const envelope = z.object({ events: z.array(z.unknown()) }).parse(json);
   const out: HazardEvent[] = [];
-  for (const e of json.events ?? []) {
-    const cat = EONET_MAP[e.categories[0]?.id ?? ""];
-    if (!cat || !e.geometry?.length) continue;
-    const geoms = [...e.geometry].sort((a, b) => a.date.localeCompare(b.date));
-    const last = geoms[geoms.length - 1]!;
-    const p = pointOf(last);
-    if (!p) continue;
-    const mag = geoms.reduce<EonetGeom | null>((m, g) => (g.magnitudeValue != null && (!m || (g.magnitudeValue ?? 0) > (m.magnitudeValue ?? 0)) ? g : m), null);
-    out.push({
-      id: e.id,
-      category: cat,
-      title: e.title,
-      lat: p[0],
-      lon: p[1],
-      date: last.date,
-      firstDate: geoms[0]!.date,
-      observations: geoms.length,
-      magnitude: mag?.magnitudeValue != null ? { value: mag.magnitudeValue, unit: mag.magnitudeUnit ?? "" } : null,
-      depthKm: null,
-      status: e.closed ? "closed" : "open",
-      source: `NASA EONET · ${e.sources.map((s) => s.id).join(", ") || "unattributed"}`,
-      sourceUrl: e.sources[0]?.url ?? e.link ?? null,
-      country: null,
-      extra: e.closed ? { closed: e.closed } : {},
+  for (const raw of envelope.events) {
+    const parsed = eonetEvent.safeParse(raw);
+    if (!parsed.success) continue;
+    const e = parsed.data;
+    const cat = e.categories.map((c) => EONET_MAP[c.id]).find((c) => c !== undefined);
+    if (!cat) continue;
+    const geoms = e.geometry.flatMap((g) => { const p = geometry.safeParse(g); return p.success ? [p.data] : []; }).sort((a, b) => a.date.localeCompare(b.date));
+    const first = geoms[0], last = geoms.at(-1);
+    if (!first || !last) continue;
+    out.push({ id: e.id, category: cat, title: e.title, lat: last.coordinates[1], lon: last.coordinates[0], date: last.date, firstDate: first.date, observations: geoms.length,
+      magnitude: last.magnitudeValue != null ? { value: last.magnitudeValue, unit: last.magnitudeUnit ?? "source units unspecified" } : null,
+      depthKm: null, status: e.closed ? "closed" : "open", source: `NASA EONET · ${e.sources.map((s) => s.id).join(", ") || "unattributed"}`,
+      sourceUrl: safeUrl(e.sources[0]?.url ?? e.link), country: null, extra: e.closed ? { "Source closure date": e.closed } : {},
     });
   }
   return out;
 }
 
-type UsgsFeature = { id: string; properties: { mag: number | null; place: string | null; time: number; updated: number; url: string; alert: string | null; tsunami: number; sig: number; magType: string | null; type: string }; geometry: { coordinates: [number, number, number] } };
-
-export function parseUsgs(json: { features?: UsgsFeature[] }): HazardEvent[] {
-  return (json.features ?? [])
-    .filter((f) => f.properties.type === "earthquake" && f.geometry?.coordinates)
-    .map((f) => {
-      const [lon, lat, depth] = f.geometry.coordinates;
-      const t = new Date(f.properties.time).toISOString();
-      const extra: Record<string, string> = { significance: String(f.properties.sig), "updated": new Date(f.properties.updated).toISOString() };
-      if (f.properties.alert) extra["PAGER alert"] = f.properties.alert;
-      if (f.properties.tsunami) extra["tsunami flag"] = "yes (USGS flag, not a warning)";
-      return {
-        id: `usgs-${f.id}`,
-        category: "earthquakes" as const,
-        title: f.properties.place ? `M${f.properties.mag ?? "?"} · ${f.properties.place}` : `M${f.properties.mag ?? "?"} earthquake`,
-        lat,
-        lon,
-        date: t,
-        firstDate: t,
-        observations: 1,
-        magnitude: f.properties.mag != null ? { value: f.properties.mag, unit: f.properties.magType ?? "M" } : null,
-        depthKm: Number.isFinite(depth) ? depth : null,
-        status: "closed" as const,
-        source: "USGS Earthquake Hazards Program",
-        sourceUrl: f.properties.url,
-        country: null,
-        extra,
-      };
-    });
+const usgsEvent = z.object({ id: z.string(), properties: z.object({ mag: z.number().finite().nullable(), place: z.string().nullable(), time: z.number().finite(), updated: z.number().finite(), url: z.string(), alert: z.string().nullish(), tsunami: z.number().optional(), sig: z.number().optional(), magType: z.string().nullable(), type: z.literal("earthquake") }), geometry: z.object({ coordinates: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90), z.number().finite()]) }) });
+export function parseUsgs(json: unknown): HazardEvent[] {
+  const envelope = z.object({ features: z.array(z.unknown()) }).parse(json);
+  return envelope.features.flatMap((raw) => {
+    const parsed = usgsEvent.safeParse(raw);
+    if (!parsed.success) return [];
+    const f = parsed.data, p = f.properties;
+    const [lon, lat, depth] = f.geometry.coordinates;
+    const time = new Date(p.time), updated = new Date(p.updated);
+    if (!Number.isFinite(time.getTime()) || !Number.isFinite(updated.getTime())) return [];
+    const date = time.toISOString();
+    const extra: Record<string, string> = { "Source updated": updated.toISOString() };
+    if (p.sig != null) extra["USGS significance"] = String(p.sig);
+    if (p.alert) extra["USGS PAGER alert"] = p.alert;
+    if (p.tsunami) extra["USGS tsunami flag"] = "Flagged by USGS; not an official tsunami warning";
+    return [{ id: `usgs-${f.id}`, category: "earthquakes" as const, title: `M${p.mag ?? "?"} · ${p.place ?? "Location not provided"}`, lat, lon, date, firstDate: date, observations: 1,
+      magnitude: p.mag != null ? { value: p.mag, unit: p.magType ?? "M" } : null, depthKm: depth, status: "recorded" as const, source: "USGS Earthquake Hazards Program", sourceUrl: safeUrl(p.url), country: null, extra }];
+  });
 }
