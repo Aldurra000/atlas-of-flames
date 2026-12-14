@@ -5,9 +5,9 @@ export const Route = createFileRoute("/methodology")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Methodology — FIRECHRONICLE" },
-      { name: "description", content: "How FIRECHRONICLE normalizes NASA FIRMS data, aggregates, builds baselines and flags anomalies." },
-      { property: "og:title", content: "Methodology — FIRECHRONICLE" },
+      { title: "Methodology — NATURAVISION" },
+      { name: "description", content: "How NATURAVISION normalizes NASA FIRMS data, aggregates, builds baselines and flags anomalies." },
+      { property: "og:title", content: "Methodology — NATURAVISION" },
       { property: "og:description", content: "Data sources, definitions, methods and limitations." },
     ],
   }),
@@ -25,6 +25,18 @@ function Methodology() {
   return (
     <article className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-bold">Methodology & Data Transparency</h1>
+      <S t="Multi-disaster reports & provenance">
+        <p>NASA EONET v3 supplies curated wildfire, flood, severe storm, landslide and drought event reports, attributed to their original agencies. This is not continuous global satellite coverage. One EONET event is counted once, using its latest valid point location and observation date; polygon-only records are excluded instead of assigned invented locations. First observation and source observation count are retained. Magnitude units come from the source and are not comparable across categories. Open/closed status is the source's reporting status, not a guarantee of current physical conditions.</p>
+        <p>USGS FDSN provides earthquake origin time, magnitude, magnitude type, depth and supporting source fields. Queries accept 1–90 days and magnitude ≥ 2.5, with a 5,000-event limit reported as incomplete when reached. Earthquakes are marked recorded, not open or ongoing. Failed feeds are reported separately and never replaced with samples. Returned and validated records are shown separately; missing reports do not establish no disaster.</p>
+        <p>The dashboard uses source-reported events, excluding FIRMS pixels from its event total. FIRMS thermal detections remain a separate metric and layer, preventing pixel counts from masquerading as unique disasters. All event statistics, geographic lists, details and markers use the same category, country and date filters. Country assignment uses Natural Earth 1:110m; coastal and ocean events can remain unassigned.</p>
+      </S>
+      <S t="Historical disaster exploration & AI">
+        <p>The historical explorer queries any past 1–90-day period supported by EONET and USGS. The timeline accumulates events through the selected UTC date using latest observation dates; it does not reconstruct earlier storm track positions or historical open/closed status. Descriptive half-window comparisons use reported counts and are not seasonal baselines. The original multi-year MODIS and VIIRS archive remains separate and unchanged.</p>
+        <p>AI intelligence uses the displayed aggregate counts, source status, notable reports and available FIRMS statistics. It is asked to distinguish observations, analytical estimates and limitations, and never invent forecasts or official warnings. Output may contain errors and should be checked against source records. No evaluated predictive model, drought index, flood model, GPM precipitation grid, terrain model or independent NOAA storm forecast feed is connected.</p>
+      </S>
+      <S t="Oman geographic view">
+        <p>Oman uses country-filtered events and FIRMS observations. Governorate controls center the globe on approximate governorate-capital locations for navigation only; no official governorate boundaries, governorate-specific event assignment or complete real-time coverage is claimed. Verified emergency information remains in the existing directory.</p>
+      </S>
       <S t="Data source">
         <p>NASA FIRMS active-fire products (MODIS 1 km, VIIRS 375 m; NRT and Standard), retrieved through a server-side proxy using the FIRMS area API. The key is held server-side only. Requests retrieve each complete daily CSV for up to 10 days without the former 20,000-row sampling cap. NASA rows returned and validated records loaded are reported separately. Failed dates and malformed rows make totals incomplete; these are not complete global fire totals. Demo mode uses synthetic records generated in the browser and is always labeled.</p>
       </S>

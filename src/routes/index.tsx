@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { GlobePanel } from "@/components/fire/GlobePanel";
+import { HazardWorkspace } from "@/components/hazards/HazardWorkspace";
 import { Timeline } from "@/components/fire/Timeline";
 import { AlertBanner } from "@/components/fire/AlertCenter";
 import { MetricsBar, Ranking, useAnomalyFlags } from "@/components/fire/Metrics";
@@ -9,10 +9,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "FIRECHRONICLE — Global Fire Overview" },
-      { name: "description", content: "Interactive 3D Earth of satellite active-fire detections with timeline, rankings and anomaly flags." },
-      { property: "og:title", content: "FIRECHRONICLE — Global Fire Overview" },
-      { property: "og:description", content: "Understand the past. Monitor the present. Prepare for what comes next." },
+      { title: "NATURAVISION — Global Disaster Intelligence" },
+      { name: "description", content: "Monitor source-attributed natural disaster reports and NASA satellite fire detections on an interactive 3D Earth." },
+      { property: "og:title", content: "NATURAVISION — Global Disaster Intelligence" },
+      { property: "og:description", content: "See the Planet. Understand the Risks. Explore the Future." },
     ],
   }),
   component: Overview,
@@ -21,18 +21,20 @@ export const Route = createFileRoute("/")({
 function Overview() {
   const flags = useAnomalyFlags();
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
+      <HazardWorkspace />
+      <section className="space-y-4 border-t border-border pt-6" aria-label="Preserved wildfire intelligence">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-xl font-bold sm:text-2xl">Global Overview</h1>
-          <p className="text-sm text-muted-foreground">Understand the Past. Monitor the Present. Prepare for What Comes Next.</p>
+          <h1 className="text-xl font-bold sm:text-2xl">Wildfire Intelligence</h1>
+          <p className="text-sm text-muted-foreground">NASA FIRMS active-fire observations · MODIS / VIIRS archives preserved.</p>
         </div>
       </div>
       <MetricsBar />
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
           <AlertBanner />
-          <GlobePanel className="h-[58vh] min-h-[380px]" />
+          <Link to="/explorer" className="inline-block text-sm text-primary">Open the NASA FIRMS 3D fire explorer →</Link>
           <Timeline />
         </div>
         <div className="space-y-4">
@@ -59,6 +61,7 @@ function Overview() {
           </div>
         </div>
       </div>
+      </section>
     </div>
   );
 }

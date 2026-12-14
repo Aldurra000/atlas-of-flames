@@ -13,9 +13,9 @@ export const Route = createFileRoute("/country")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Country Intelligence — FIRECHRONICLE" },
+      { title: "Country Intelligence — NATURAVISION" },
       { name: "description", content: "Per-country active-fire detections, seasonality, baseline anomalies and data coverage." },
-      { property: "og:title", content: "Country Intelligence — FIRECHRONICLE" },
+      { property: "og:title", content: "Country Intelligence — NATURAVISION" },
       { property: "og:description", content: "Country-level satellite fire activity and official agency links." },
     ],
   }),
@@ -91,7 +91,7 @@ function CountryPage() {
                   <li key={a.url}><a href={a.url} target="_blank" rel="noreferrer" className="text-[var(--amber)] hover:underline">{a.name}</a></li>
                 ))}
               </ul>
-              <p className="mt-2 text-[11px] text-muted-foreground">Links only. FIRECHRONICLE is not connected to any emergency dispatch system.</p>
+              <p className="mt-2 text-[11px] text-muted-foreground">Links only. NATURAVISION is not connected to any emergency dispatch system.</p>
             </div>
           </section>
         </div>

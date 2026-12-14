@@ -47,7 +47,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* FIRECHRONICLE runs a single dark operations theme */
+/* NATURAVISION preserves the dark operations theme and distinct wildfire accents. */
 :root {
   --radius: 0.5rem;
   --background: oklch(0.16 0.025 262);
@@ -56,8 +56,8 @@
   --card-foreground: var(--foreground);
   --popover: oklch(0.2 0.024 262);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.7 0.19 45);
-  --primary-foreground: oklch(0.16 0.03 40);
+  --primary: oklch(0.8 0.14 205);
+  --primary-foreground: oklch(0.15 0.025 250);
   --secondary: oklch(0.26 0.025 262);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.24 0.02 262);
@@ -68,7 +68,7 @@
   --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(0.29 0.022 262);
   --input: oklch(0.31 0.022 262);
-  --ring: oklch(0.7 0.19 45);
+  --ring: var(--primary);
   --chart-1: oklch(0.7 0.19 45);
   --chart-2: oklch(0.8 0.15 80);
   --chart-3: oklch(0.6 0.2 28);
@@ -90,6 +90,12 @@
   --space: oklch(0.1 0.02 265);
   --bar: oklch(0.42 0.04 255);
   --missing: oklch(0.45 0.01 255 / 0.6);
+  --hazard-wildfires: #ff7a1a;
+  --hazard-floods: #3aa0ff;
+  --hazard-storms: #b48cff;
+  --hazard-earthquakes: #ffd23f;
+  --hazard-landslides: #c98b5a;
+  --hazard-drought: #e0c070;
   --gradient-fire: linear-gradient(90deg, var(--amber), var(--fire), var(--ember));
   --shadow-fire: 0 0 18px -4px color-mix(in oklab, var(--fire) 70%, transparent);
 }
@@ -118,3 +124,11 @@
   background: repeating-linear-gradient(45deg, var(--secondary) 0 2px, var(--muted-foreground) 2px 3px);
   opacity: 0.5;
 }
+
+.hazard-wildfires { color: var(--hazard-wildfires); }
+.hazard-floods { color: var(--hazard-floods); }
+.hazard-storms { color: var(--hazard-storms); }
+.hazard-earthquakes { color: var(--hazard-earthquakes); }
+.hazard-landslides { color: var(--hazard-landslides); }
+.hazard-drought { color: var(--hazard-drought); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

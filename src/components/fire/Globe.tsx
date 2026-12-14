@@ -1,3 +1,5 @@
+import { HazardLayers } from "@/components/hazards/HazardLayers";
+import type { HazardEvent } from "@/lib/hazards/types";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, Stars, useTexture } from "@react-three/drei";
 import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
@@ -292,7 +294,7 @@ const CELL_SIZE: Record<string, Record<ZoomBucket, number>> = {
   heat: { far: 1, mid: 0.5, near: 0.25 },
 };
 
-function FireLayer() {
+function FireLayer({ override }: { override?: Detection[] | undefined }) {
   const win = useWindowData();
   const viz = useFire((s) => s.viz);
   const bucket = useFire((s) => s.zoomBucket);
@@ -303,7 +305,7 @@ function FireLayer() {
     if (b !== useFire.getState().zoomBucket) useFire.getState().set({ zoomBucket: b });
     pickRef.radius = 0.035 * (d - 0.95);
   });
-  const records = win?.records ?? [];
+  const records = override ?? win?.records ?? [];
   const requestedSize = CELL_SIZE[viz]?.[bucket] ?? 2;
   const size = !requestedSize && records.length > 20000 ? 0.1 : requestedSize;
   const cells = useMemo(() => (size ? aggregateCells(records, size) : []), [records, size]);
@@ -371,7 +373,7 @@ function CameraRig() {
   return null;
 }
 
-export default function Globe() {
+export default function Globe({ events, fireRecords }: { events?: HazardEvent[] | undefined; fireRecords?: Detection[] | undefined }) {
   const autoRotate = useFire((s) => s.autoRotate);
   return (
     <Canvas camera={{ position: latLonToXYZ(15, 10, 3), fov: 45, near: 0.01, far: 200 }} dpr={[1, 2]} gl={{ antialias: true }}>
@@ -385,7 +387,8 @@ export default function Globe() {
       <Atmosphere />
       <Borders />
       <SelectedCountry />
-      <FireLayer />
+      <FireLayer override={fireRecords} />
+      {events && <HazardLayers events={events} />}
       <SelectionMarker />
       <OrbitControls makeDefault enableDamping minDistance={1.15} maxDistance={6} autoRotate={autoRotate} autoRotateSpeed={0.35} rotateSpeed={0.5} zoomSpeed={0.7} />
       <CameraRig />

@@ -14,9 +14,9 @@ export const Route = createFileRoute("/warning")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Early Warning & Monitoring Priorities — FIRECHRONICLE" },
+      { title: "Early Warning & Monitoring Priorities — NATURAVISION" },
       { name: "description", content: "Transparent monitoring priority assessment from observed detections and historical baselines." },
-      { property: "og:title", content: "Early Warning — FIRECHRONICLE" },
+      { property: "og:title", content: "Early Warning — NATURAVISION" },
       { property: "og:description", content: "Monitoring Priority Assessment — informational, not a forecast." },
     ],
   }),
@@ -49,7 +49,7 @@ function Warning() {
       <div>
         <h1 className="text-xl font-bold sm:text-2xl">Early Warning · Monitoring Priority Assessment</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          This is not a fire forecast. FIRECHRONICLE ranks areas for additional monitoring using observed detections, persistence and deviation from the historical baseline. No weather, drought or vegetation data is integrated.
+          This is not a fire forecast. NATURAVISION ranks areas for additional monitoring using observed detections, persistence and deviation from the historical baseline. No weather, drought or vegetation data is integrated.
         </p>
       </div>
       <Timeline />

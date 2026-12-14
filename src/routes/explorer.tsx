@@ -9,9 +9,9 @@ export const Route = createFileRoute("/explorer")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Fire Explorer — FIRECHRONICLE" },
+      { title: "Fire Explorer — NATURAVISION" },
       { name: "description", content: "Filter and inspect individual satellite active-fire detections by date, confidence, FRP and day/night." },
-      { property: "og:title", content: "Fire Explorer — FIRECHRONICLE" },
+      { property: "og:title", content: "Fire Explorer — NATURAVISION" },
       { property: "og:description", content: "Inspect individual NASA FIRMS active-fire detections on a 3D globe." },
     ],
   }),

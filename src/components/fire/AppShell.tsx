@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { AlertTriangle, Flame, Loader2, Menu, RefreshCw, Satellite, X } from "lucide-react";
+import { AlertTriangle, Globe2, Loader2, Menu, RefreshCw, Satellite, X } from "lucide-react";
 import { useFire } from "@/lib/fire/store";
 import { LIVE_SOURCES, SOURCE_LABELS, type LiveSource } from "@/lib/fire/types";
 import { REGION_PRESETS, resolveRegion } from "@/lib/fire/firms";
@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/button";
 import { CountrySelect } from "./CountrySelect";
 
 const NAV = [
-  { to: "/", label: "Global Overview" },
+  { to: "/", label: "Global Intelligence" },
+  { to: "/disaster-history", label: "Disaster History" },
+  { to: "/oman", label: "Oman" },
   { to: "/explorer", label: "Fire Explorer" },
-  { to: "/history", label: "Historical Analysis" },
+  { to: "/history", label: "Fire History" },
   { to: "/warning", label: "Early Warning" },
   { to: "/country", label: "Country Intelligence" },
   { to: "/methodology", label: "Methodology" },
@@ -31,13 +33,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className={cn("sticky z-40 border-b border-border bg-background/90 backdrop-blur", mode === "demo" ? "top-6" : "top-0")}>
         <div className="mx-auto flex max-w-[1600px] items-center gap-4 px-4 py-2.5">
           <Link to="/" className="flex items-center gap-2">
-            <Flame className="h-5 w-5 text-[var(--fire)]" />
+            <Globe2 className="h-6 w-6 shrink-0 text-primary" />
             <div className="leading-tight">
-              <div className="font-display text-sm font-bold tracking-[0.2em]">FIRECHRONICLE</div>
-              <div className="hidden text-[10px] text-muted-foreground sm:block">Global Fire Intelligence & Historical Analysis</div>
+              <div className="font-display text-sm font-bold tracking-normal">NATURAVISION</div>
+              <div className="hidden text-[10px] text-muted-foreground sm:block">Natural Disaster & Geospatial Intelligence</div>
             </div>
           </Link>
-          <nav className="ml-4 hidden items-center gap-0.5 xl:flex">
+          <nav className="ml-4 hidden items-center gap-0.5 2xl:flex">
             {NAV.map((n) => (
               <Link
                 key={n.to}
@@ -53,12 +55,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="ml-auto hidden md:block">
             <CountrySelect />
           </div>
-          <Button variant="ghost" className="xl:hidden" aria-label="Menu" onClick={() => setOpen(!open)}>
+          <Button variant="ghost" className="2xl:hidden" aria-label="Menu" onClick={() => setOpen(!open)}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
         {open && (
-          <nav className="grid gap-1 border-t border-border px-4 py-2 xl:hidden">
+          <nav className="grid gap-1 border-t border-border px-4 py-2 2xl:hidden">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="rounded px-2 py-1.5 text-sm" activeProps={{ className: "bg-secondary" }} activeOptions={{ exact: true }}>
                 {n.label}

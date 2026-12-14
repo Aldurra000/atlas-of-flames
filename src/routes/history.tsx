@@ -12,9 +12,9 @@ export const Route = createFileRoute("/history")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Historical Analysis — FIRECHRONICLE" },
+      { title: "Historical Analysis — NATURAVISION" },
       { name: "description", content: "Daily, weekly, monthly and seasonal fire-detection trends with baseline anomaly detection." },
-      { property: "og:title", content: "Historical Analysis — FIRECHRONICLE" },
+      { property: "og:title", content: "Historical Analysis — NATURAVISION" },
       { property: "og:description", content: "Trends, baselines and statistically unusual periods of satellite fire activity." },
     ],
   }),

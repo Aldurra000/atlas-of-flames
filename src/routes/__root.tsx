@@ -15,6 +15,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DataLoader } from "@/components/fire/DataLoader";
 import { AppShell } from "@/components/fire/AppShell";
+import { HazardLoader } from "@/components/hazards/HazardLoader";
+import { EventDrawer } from "@/components/hazards/EventDrawer";
 import { HotspotDrawer } from "@/components/fire/HotspotDrawer";
 
 function NotFoundComponent() {
@@ -82,8 +84,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "FIRECHRONICLE — Global Fire Intelligence" },
-      { name: "description", content: "Explore satellite active-fire detections on an interactive 3D Earth." },
+      { title: "NATURAVISION — Natural Disaster Intelligence" },
+      { name: "description", content: "AI-Powered Natural Disaster Monitoring and Geospatial Intelligence Platform." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -129,10 +131,12 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <TooltipProvider delayDuration={150}>
         <DataLoader />
+        <HazardLoader />
         <AppShell>
           <Outlet />
         </AppShell>
         <HotspotDrawer />
+        <EventDrawer />
       </TooltipProvider>
     </QueryClientProvider>
   );

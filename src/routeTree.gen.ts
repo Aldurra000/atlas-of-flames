@@ -11,10 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CountryRouteImport } from './routes/country'
+import { Route as DisasterHistoryRouteImport } from './routes/disaster-history'
 import { Route as ExplorerRouteImport } from './routes/explorer'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as MethodologyRouteImport } from './routes/methodology'
+import { Route as OmanRouteImport } from './routes/oman'
 import { Route as WarningRouteImport } from './routes/warning'
+import { Route as DisastersCategoryRouteImport } from './routes/disasters.$category'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const CountryRoute = CountryRouteImport.update({
   id: '/country',
   path: '/country',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisasterHistoryRoute = DisasterHistoryRouteImport.update({
+  id: '/disaster-history',
+  path: '/disaster-history',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExplorerRoute = ExplorerRouteImport.update({
@@ -41,60 +49,102 @@ const MethodologyRoute = MethodologyRouteImport.update({
   path: '/methodology',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OmanRoute = OmanRouteImport.update({
+  id: '/oman',
+  path: '/oman',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WarningRoute = WarningRouteImport.update({
   id: '/warning',
   path: '/warning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisastersCategoryRoute = DisastersCategoryRouteImport.update({
+  id: '/disasters/$category',
+  path: '/disasters/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/country': typeof CountryRoute
+  '/disaster-history': typeof DisasterHistoryRoute
   '/explorer': typeof ExplorerRoute
   '/history': typeof HistoryRoute
   '/methodology': typeof MethodologyRoute
+  '/oman': typeof OmanRoute
   '/warning': typeof WarningRoute
+  '/disasters/$category': typeof DisastersCategoryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/country': typeof CountryRoute
+  '/disaster-history': typeof DisasterHistoryRoute
   '/explorer': typeof ExplorerRoute
   '/history': typeof HistoryRoute
   '/methodology': typeof MethodologyRoute
+  '/oman': typeof OmanRoute
   '/warning': typeof WarningRoute
+  '/disasters/$category': typeof DisastersCategoryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/country': typeof CountryRoute
+  '/disaster-history': typeof DisasterHistoryRoute
   '/explorer': typeof ExplorerRoute
   '/history': typeof HistoryRoute
   '/methodology': typeof MethodologyRoute
+  '/oman': typeof OmanRoute
   '/warning': typeof WarningRoute
+  '/disasters/$category': typeof DisastersCategoryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/country' | '/explorer' | '/history' | '/methodology' | '/warning'
+    | '/'
+    | '/country'
+    | '/disaster-history'
+    | '/explorer'
+    | '/history'
+    | '/methodology'
+    | '/oman'
+    | '/warning'
+    | '/disasters/$category'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/country' | '/explorer' | '/history' | '/methodology' | '/warning'
+  to:
+    | '/'
+    | '/country'
+    | '/disaster-history'
+    | '/explorer'
+    | '/history'
+    | '/methodology'
+    | '/oman'
+    | '/warning'
+    | '/disasters/$category'
   id:
     | '__root__'
     | '/'
     | '/country'
+    | '/disaster-history'
     | '/explorer'
     | '/history'
     | '/methodology'
+    | '/oman'
     | '/warning'
+    | '/disasters/$category'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CountryRoute: typeof CountryRoute
+  DisasterHistoryRoute: typeof DisasterHistoryRoute
   ExplorerRoute: typeof ExplorerRoute
   HistoryRoute: typeof HistoryRoute
   MethodologyRoute: typeof MethodologyRoute
+  OmanRoute: typeof OmanRoute
   WarningRoute: typeof WarningRoute
+  DisastersCategoryRoute: typeof DisastersCategoryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -111,6 +161,13 @@ declare module '@tanstack/react-router' {
       path: '/country'
       fullPath: '/country'
       preLoaderRoute: typeof CountryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/disaster-history': {
+      id: '/disaster-history'
+      path: '/disaster-history'
+      fullPath: '/disaster-history'
+      preLoaderRoute: typeof DisasterHistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/explorer': {
@@ -134,11 +191,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MethodologyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oman': {
+      id: '/oman'
+      path: '/oman'
+      fullPath: '/oman'
+      preLoaderRoute: typeof OmanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/warning': {
       id: '/warning'
       path: '/warning'
       fullPath: '/warning'
       preLoaderRoute: typeof WarningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/disasters/$category': {
+      id: '/disasters/$category'
+      path: '/disasters/$category'
+      fullPath: '/disasters/$category'
+      preLoaderRoute: typeof DisastersCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -147,10 +218,13 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CountryRoute: CountryRoute,
+  DisasterHistoryRoute: DisasterHistoryRoute,
   ExplorerRoute: ExplorerRoute,
   HistoryRoute: HistoryRoute,
   MethodologyRoute: MethodologyRoute,
+  OmanRoute: OmanRoute,
   WarningRoute: WarningRoute,
+  DisastersCategoryRoute: DisastersCategoryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

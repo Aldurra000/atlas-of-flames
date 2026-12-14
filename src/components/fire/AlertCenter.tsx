@@ -90,7 +90,7 @@ export function AlertBanner() {
       const k = `${a.id}|${a.severity}`;
       if (notified.current.has(k) || a.simulated) continue;
       notified.current.add(k);
-      new Notification(`FIRECHRONICLE · ${SEV_LABEL[a.severity]} · ${a.country}`, { body: `${a.title}. ${a.reason}`, tag: a.id });
+      new Notification(`NATURAVISION · ${SEV_LABEL[a.severity]} · ${a.country}`, { body: `${a.title}. ${a.reason}`, tag: a.id });
     }
   }, [pending, prefs.browser]);
 
@@ -172,7 +172,7 @@ function AlertBody({ a }: { a: FireAlert }) {
         <dt className="text-muted-foreground">In cluster cell</dt><dd className="font-mono">{a.cellDetections} ({a.highConfidence} high-conf.)</dd>
       </dl>
       <p className="text-xs"><span className="text-muted-foreground">Why: </span>{a.reason}</p>
-      <p className="text-xs text-muted-foreground">{a.uncertainty} This is {a.kind === "statistical" ? "a statistically generated" : "an observational"} FIRECHRONICLE alert — not an official warning.</p>
+      <p className="text-xs text-muted-foreground">{a.uncertainty} This is {a.kind === "statistical" ? "a statistically generated" : "an observational"} NATURAVISION alert — not an official warning.</p>
       <p className="rounded bg-muted px-2 py-1 text-xs">Informational next step: {a.action}</p>
       <div className="flex flex-wrap gap-2">
         <LocateBtn a={a} />
