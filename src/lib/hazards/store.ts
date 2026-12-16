@@ -21,9 +21,25 @@ interface HazardState {
 }
 
 export const useHazards = create<HazardState>((set) => ({
-  startDate: addDays(todayUtc(), -29), endDate: todayUtc(), cursor: todayUtc(), minMag: 4.5,
-  status: "idle", error: null, events: [], sources: [], fetchedAt: null,
-  layers: { wildfires: true, floods: true, storms: true, earthquakes: true, landslides: true, drought: true }, selected: null, nonce: 0,
+  startDate: addDays(todayUtc(), -29),
+  endDate: todayUtc(),
+  cursor: todayUtc(),
+  minMag: 4.5,
+  status: "idle",
+  error: null,
+  events: [],
+  sources: [],
+  fetchedAt: null,
+  layers: {
+    wildfires: true,
+    floods: true,
+    storms: true,
+    earthquakes: true,
+    landslides: true,
+    drought: true,
+  },
+  selected: null,
+  nonce: 0,
   set: (p) => set({ ...p, ...(p.startDate || p.endDate || p.cursor ? { selected: null } : {}) }),
   toggle: (c) => set((s) => ({ layers: { ...s.layers, [c]: !s.layers[c] }, selected: null })),
   reload: () => set((s) => ({ nonce: s.nonce + 1 })),

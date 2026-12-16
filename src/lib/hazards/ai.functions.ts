@@ -19,8 +19,14 @@ export const generateInsight = createServerFn({ method: "POST" })
   .inputValidator((d: InsightInput): InsightInput => ({
     scope: clip(d.scope, 80),
     period: clip(d.period, 80),
-    categoryCounts: Object.fromEntries(Object.entries(d.categoryCounts ?? {}).slice(0, 10).map(([k, v]) => [clip(k, 30), Number(v) || 0])),
-    topLocations: (d.topLocations ?? []).slice(0, 10).map(([a, b]) => [clip(a, 60), Number(b) || 0]),
+    categoryCounts: Object.fromEntries(
+      Object.entries(d.categoryCounts ?? {})
+        .slice(0, 10)
+        .map(([k, v]) => [clip(k, 30), Number(v) || 0]),
+    ),
+    topLocations: (d.topLocations ?? [])
+      .slice(0, 10)
+      .map(([a, b]) => [clip(a, 60), Number(b) || 0]),
     change: clip(d.change, 300),
     notable: (d.notable ?? []).slice(0, 15).map((x) => clip(x, 200)),
     fire: clip(d.fire, 400),
@@ -47,7 +53,12 @@ export const generateInsight = createServerFn({ method: "POST" })
     } catch (e) {
       console.error("insight failed", e);
       if (e instanceof GatewayError) {
-        const msg = e.httpStatus === 402 ? "AI credits are exhausted for this workspace." : e.httpStatus === 429 ? "AI is rate limited; try again shortly." : "The AI service could not complete this request.";
+        const msg =
+          e.httpStatus === 402
+            ? "AI credits are exhausted for this workspace."
+            : e.httpStatus === 429
+              ? "AI is rate limited; try again shortly."
+              : "The AI service could not complete this request.";
         return { text: "", error: msg };
       }
       return { text: "", error: "The AI service could not complete this request." };

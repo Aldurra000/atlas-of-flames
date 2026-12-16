@@ -8,7 +8,8 @@ export function countByCategory(events: HazardEvent[]) {
 
 export function countByCountry(events: HazardEvent[], top = 8) {
   const m = new Map<string, number>();
-  for (const e of events) m.set(e.country ?? "Ocean / unassigned", (m.get(e.country ?? "Ocean / unassigned") ?? 0) + 1);
+  for (const e of events)
+    m.set(e.country ?? "Ocean / unassigned", (m.get(e.country ?? "Ocean / unassigned") ?? 0) + 1);
   return [...m].sort((a, b) => b[1] - a[1]).slice(0, top);
 }
 
@@ -29,7 +30,7 @@ export function dailySeries(events: HazardEvent[], days: number, end = new Date(
   return out;
 }
 
-/** Compare the latest half of the window with the earlier half. Returns null when either half is empty (insufficient). */
+/** Compare the latest half of the window with the earlier half. Returns null when the earlier half has no reports (insufficient). */
 export function halfChange(events: HazardEvent[], days: number, end = new Date()) {
   const s = dailySeries(events, days, end);
   const h = Math.floor(s.length / 2);
@@ -53,4 +54,3 @@ export const OMAN_GOVERNORATES = [
   { name: "Ad Dhahirah", lat: 23.225, lon: 56.515 },
   { name: "Al Wusta", lat: 19.96, lon: 56.27 },
 ] as const;
-

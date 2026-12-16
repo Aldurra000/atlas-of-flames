@@ -27,7 +27,7 @@
 - Emergency contacts live in `src/lib/fire/emergency.ts`, independent of the satellite feed; each entry needs an official source URL and verification date — never guessed numbers.
 
 - Multi-hazard records use `src/lib/hazards` and an independent zustand store; keep FIRMS pixels separate from curated-event counts to avoid false unique-disaster totals.
-- Public EONET and USGS reads use server functions with validated 1–90-day ranges and per-source status; report source caps and never fabricate missing event positions.
+- Public EONET and USGS reads use server functions with validated 1–90-day ranges and per-source status; report source caps and never fabricate missing event positions; polygon markers use a labelled source boundary vertex and simplified source outer-ring outlines.
 - The existing lazy-loaded globe accepts optional disaster events and filtered FIRMS records; reuse it in every monitoring view instead of maintaining a second renderer.
 - AI insight calls use the generated AI Gateway SDK contract inside server handlers and only run on explicit user action; prompts receive displayed evidence and do not claim prediction.
 - Governorate controls are camera navigation only until verified administrative boundaries are integrated; never infer governorate totals from nearest capitals.
