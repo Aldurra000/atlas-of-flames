@@ -90,9 +90,14 @@ export function HazardWorkspace({
   const total = view.events.length;
   const open = view.events.filter((e) => e.status === "open").length;
   const fireKind = view.ds?.kind === "demo" ? "SIMULATED" : view.ds ? "NASA FIRMS" : "Unavailable";
-  const fireDescription = view.ds
-    ? `${fireKind}: ${view.fireRecords.length} filtered detections; product ${SOURCE_LABELS[view.ds.source]}, loaded dates ${view.ds.dates[0]} through ${view.ds.dates.at(-1)}; ${view.ds.missingDates.length} unavailable days. Count is not unique fires.`
-    : "FIRMS not yet retrieved.";
+  const fireDescription =
+    category && category !== "wildfires"
+      ? "FIRMS is outside this selected disaster category; do not report its hidden count as an observation."
+      : !view.layers.wildfires
+        ? "The wildfire layer is disabled; do not infer absence of thermal detections."
+        : view.ds
+          ? `${fireKind}: ${view.fireRecords.length} filtered detections; product ${SOURCE_LABELS[view.ds.source]}, loaded dates ${view.ds.dates[0]} through ${view.ds.dates.at(-1)}; ${view.ds.missingDates.length} unavailable days. Count is not unique fires.`
+          : "FIRMS not yet retrieved.";
   useEffect(() => {
     setPage(0);
     view.set({ selected: null });
@@ -475,11 +480,17 @@ export function HazardWorkspace({
           <AiInsights
             disabled={!ready || (!view.events.length && !view.fireRecords.length)}
             evidence={{
-              scope: view.scope ?? "Global",
+              scope: `${view.scope ?? "Global"}; category ${category ?? "enabled layers"}; source-status filter ${statusFilter}; search ${query || "none"}`,
               period: `${view.startDate} through ${view.cursor} UTC`,
-              categoryCounts: counts,
+              categoryCounts: Object.fromEntries(
+                CATEGORIES.filter((c) => view.layers[c] && (!category || c === category)).map(
+                  (c) => [c, counts[c]],
+                ),
+              ),
               topLocations: countries,
-              change: change ? JSON.stringify(change) : "Insufficient earlier reports",
+              change: change
+                ? `Earlier half vs later half of ${view.startDate} through ${view.cursor}: ${JSON.stringify(change)}. Unequal half lengths are possible.`
+                : "Insufficient earlier reports",
               notable: view.events
                 .slice(0, 8)
                 .map(
