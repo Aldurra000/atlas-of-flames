@@ -1,7 +1,7 @@
 import { HazardLayers } from "@/components/hazards/HazardLayers";
 import type { HazardEvent } from "@/lib/hazards/types";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { OrbitControls, Stars, useTexture } from "@react-three/drei";
+import { OrbitControls, useTexture } from "@react-three/drei";
 import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFire, useWindowData, type ZoomBucket } from "@/lib/fire/store";
@@ -20,7 +20,7 @@ function Earth() {
   return (
     <mesh onClick={onGlobeClick}>
       <sphereGeometry args={[1, 96, 96]} />
-      <meshStandardMaterial map={tex} roughness={0.95} metalness={0} color="#9fb0c8" />
+      <meshStandardMaterial map={tex} roughness={0.95} metalness={0} color="#ffffff" />
     </mesh>
   );
 }
@@ -52,27 +52,6 @@ function onGlobeClick(e: ThreeEvent<MouseEvent>) {
   s.set({ country: c === s.country ? null : c, selection: null });
 }
 
-function Atmosphere() {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
-        fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float i = pow(max(0.0, 0.62 - dot(vN, vV)), 4.0); gl_FragColor = vec4(0.3,0.5,1.0,1.0)*i*2.2; }`,
-      }),
-    [],
-  );
-  return (
-    <mesh scale={1.12} raycast={() => null}>
-      <sphereGeometry args={[1, 64, 64]} />
-      <primitive object={mat} attach="material" />
-    </mesh>
-  );
-}
-
 function linesFromGeometry(geom: { type: string; coordinates: unknown }, r: number) {
   const pts: number[] = [];
   const addLine = (line: [number, number][]) => {
@@ -94,7 +73,7 @@ function Borders() {
   const geo = useMemo(() => linesFromGeometry(borderLines(), 1.0012), []);
   return (
     <lineSegments geometry={geo} raycast={() => null}>
-      <lineBasicMaterial color="#c9d6ff" transparent opacity={0.28} />
+      <lineBasicMaterial color="#d5ded8" transparent opacity={0.18} />
     </lineSegments>
   );
 }
@@ -378,13 +357,12 @@ export default function Globe({ events, fireRecords }: { events?: HazardEvent[] 
   return (
     <Canvas camera={{ position: latLonToXYZ(15, 10, 3), fov: 45, near: 0.01, far: 200 }} dpr={[1, 2]} gl={{ antialias: true }}>
       <color attach="background" args={["#04060d"]} />
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[5, 3, 5]} intensity={1.8} />
-      <Stars radius={80} depth={40} count={2500} factor={3} fade />
+      {/* Neutral fill keeps geographic context visible; lighting is illustrative, not a live solar terminator. */}
+      <ambientLight intensity={0.8} />
+      <directionalLight position={[5, 3, 5]} intensity={1.35} />
       <Suspense fallback={null}>
         <Earth />
       </Suspense>
-      <Atmosphere />
       <Borders />
       <SelectedCountry />
       <FireLayer override={fireRecords} />
